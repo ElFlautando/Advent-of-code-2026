@@ -7,7 +7,10 @@
 #include <print>
 #include <ranges>
 #include <string>
+#include <string_view>
 #include <utility>
+
+constexpr auto SORTING_ALGO = std::string_view{ "min" };
 
 auto main(int argc, char** argv) -> int
 {
@@ -24,10 +27,6 @@ auto main(int argc, char** argv) -> int
 
     auto histogram = std::flat_map<std::string, int>{};
 
-    constexpr auto top_count = 3;
-    auto tops = std::array<std::pair<std::string, int>, top_count>{};
-    tops.fill(std::pair{ "", 0 });
-
     while (std::getline(infile, line))
     {
         if (not histogram.contains(line))
@@ -39,17 +38,46 @@ auto main(int argc, char** argv) -> int
 
             histogram[line] += 1;
         }
+    }
 
-        for (auto& top_item : tops)
+    constexpr auto top_count = 3;
+    auto tops = std::array<std::pair<std::string, int>, top_count>{};
+
+    auto fill_val = 0;
+    if (SORTING_ALGO == "min")
+    {
+        fill_val = 99999;
+    }
+
+    tops.fill(std::pair{ "", fill_val });
+
+    for (const auto item : histogram)
+    {
+
+        if (item.second <= 2)
         {
-            if (top_item.second < histogram[line])
+
+            std::println("small {}", item.first);
+        }
+
+        auto idx = 0;
+        for (auto&& [top_idx, top_item] : std::ranges::views::enumerate(tops))
+        {
+
+            // Need to switch this comparison > for min, and < for max
+            if (top_item.second > item.second)
             {
-                top_item.first = line;
-                top_item.second = histogram[line];
+
+                std::move_backward(tops.begin() + top_idx, tops.end() - 1, tops.end());
+
+                top_item.first = item.first;
+                top_item.second = item.second;
                 break;
             }
         }
     }
+    // std::println("{}", tops);
+
     const auto top_x_mult = std::ranges::fold_left(
         std::ranges::views::transform(tops, [](const auto& top_item) -> int { return std::stoi(top_item.first); }),
         1,
