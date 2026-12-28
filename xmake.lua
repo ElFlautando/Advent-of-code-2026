@@ -18,3 +18,10 @@ do
   add_files("src/day_2.cpp")
   add_packages("cli11")
 end
+
+target("day_3")
+do
+  set_kind("binary")
+  add_files("src/day_3.cpp")
+  add_packages("cli11")
+end
